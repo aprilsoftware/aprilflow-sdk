@@ -900,7 +900,11 @@ java.util.List<UserKey> userKeys;
 UserKey revoked;
 int count;
 
-rawUserKey = client.identity().userKey().create();
+// Create a user key without a policy restriction.
+rawUserKey = client.identity().userKey().create(null);
+
+// Or create a user key restricted to a specific policy.
+rawUserKey = client.identity().userKey().create(policyId);
 
 userKeys = client.identity().userKey().list(
     UserKeyListRequest.create()
@@ -925,14 +929,28 @@ client.billing()
 
 ### Quota types and usage
 
+Quota types describe which metric a quota applies to. Each quota type also exposes its aggregation mode through `QuotaTypeAggregation`:
+
+- `QuotaTypeAggregation.Sum` aggregates usage by summing values over the quota window.
+- `QuotaTypeAggregation.Latest` evaluates the latest reported value in the quota window.
+
 ```java
 import aprilflow.sdk.billing.QuotaType;
+import aprilflow.sdk.billing.QuotaTypeAggregation;
 import aprilflow.sdk.billing.Usage;
 
 java.util.List<QuotaType> quotaTypes;
 java.util.List<Usage> usages;
 
 quotaTypes = client.billing().quotaType().list();
+
+for (QuotaType quotaType : quotaTypes)
+{
+    String id = quotaType.getId();
+    String code = quotaType.getCode();
+    String name = quotaType.getName();
+    QuotaTypeAggregation aggregation = quotaType.getAggregation();
+}
 
 usages = client.billing().usage().list();
 ```
@@ -950,10 +968,13 @@ Quota quota;
 quota = client.billing().quota().insert(
     Quota.create()
         .tenantId(tenant.getId())
+        // Optional: attach the quota to a policy when the quota should apply
+        // through a specific policy. Omit this field or pass null otherwise.
+        // .policyId(policyId)
         .quotaTypeId(quotaType.getId())
         .usageId(usage.getId())
         .quotaScope(QuotaScope.Tenant)
-        .quotaTarget(QuotaTarget.Tenant)
+        .quotaTarget(QuotaTarget.User)
         .quotaWindow(1)
         .description("SDK quota")
         .value(1000)
@@ -975,10 +996,12 @@ quota = client.billing().quota().update(
     Quota.create()
         .id(quota.getId())
         .tenantId(tenant.getId())
+        // Optional: keep, change, or clear the policy association.
+        // .policyId(policyId)
         .quotaTypeId(quotaType.getId())
         .usageId(usage.getId())
         .quotaScope(QuotaScope.Tenant)
-        .quotaTarget(QuotaTarget.Tenant)
+        .quotaTarget(QuotaTarget.User)
         .quotaWindow(1)
         .description("Updated SDK quota")
         .value(2000)
@@ -1192,7 +1215,7 @@ aprilflow.sdk.json.JsonSerializer
 |---|---|
 | `client.identity().userKey().count()` | Counts user keys. |
 | `client.identity().userKey().list(request)` | Lists user keys with pagination. |
-| `client.identity().userKey().create()` | Creates a new user key and returns the key value. |
+| `client.identity().userKey().create(policyId)` | Creates a new user key and returns the key value. Pass `null` to create a key without a policy restriction, or pass a policy id to restrict the key to that policy. |
 | `client.identity().userKey().revoke(keyId)` | Revokes a user key. |
 | `client.identity().userKey().delete(keyId)` | Deletes a user key by id. |
 | `client.identity().userKey().delete(userKey)` | Deletes a user key object. |
@@ -1203,7 +1226,7 @@ aprilflow.sdk.json.JsonSerializer
 
 | Method | Description |
 |---|---|
-| `client.billing().quotaType().list()` | Lists available quota types. |
+| `client.billing().quotaType().list()` | Lists available quota types, including their `QuotaTypeAggregation` mode. |
 
 #### Usage definitions
 

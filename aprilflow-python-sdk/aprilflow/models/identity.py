@@ -105,6 +105,7 @@ class UserKey(AprilFlowModel):
     tenant_id: str | None = Field(None, alias="tenantId")
     key_id: str | None = Field(None, alias="keyId")
     user_id: str | None = Field(None, alias="userId")
+    policy_id: str | None = Field(None, alias="policyId")
     creation_date: datetime | None = Field(None, alias="creationDate")
     last_used_date: datetime | None = Field(None, alias="lastUsedDate")
     revoked_date: datetime | None = Field(None, alias="revokedDate")

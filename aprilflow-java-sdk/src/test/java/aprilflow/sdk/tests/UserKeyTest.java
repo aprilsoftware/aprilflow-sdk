@@ -44,7 +44,7 @@ public final class UserKeyTest extends BaseTest
         {
             int beforeCount = client.identity().userKey().count();
 
-            createdRawUserKey = client.identity().userKey().create();
+            createdRawUserKey = client.identity().userKey().create(null);
 
             assertThat(createdRawUserKey).isNotNull();
             assertThat(createdRawUserKey).isNotBlank();

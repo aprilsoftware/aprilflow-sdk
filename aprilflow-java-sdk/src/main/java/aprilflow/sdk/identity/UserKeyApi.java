@@ -84,13 +84,14 @@ public final class UserKeyApi
         );
     }
 
-    public String create()
+    public String create(String policyId)
     {
         HttpResponse response;
 
         response = ApiResponseHandler.requireSuccess(
             httpClient.execute(
                 ApiRequest.post("/identity/v1/pub/tenants/users/keys")
+                    .body(policyId == null ? "" : policyId)
                     .build()
                     .toHttpRequest()
             )

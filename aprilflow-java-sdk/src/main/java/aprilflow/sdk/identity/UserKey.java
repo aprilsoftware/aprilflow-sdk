@@ -30,6 +30,7 @@ public final class UserKey
     private final String tenantId;
     private final String keyId;
     private final String userId;
+    private final String policyId;
     private final Instant creationDate;
     private final Instant lastUsedDate;
     private final Instant revokedDate;
@@ -40,6 +41,7 @@ public final class UserKey
         @JsonProperty("tenantId") String tenantId,
         @JsonProperty("keyId") String keyId,
         @JsonProperty("userId") String userId,
+        @JsonProperty("policyId") String policyId,
         @JsonProperty("creationDate") Instant creationDate,
         @JsonProperty("lastUsedDate") Instant lastUsedDate,
         @JsonProperty("revokedDate") Instant revokedDate,
@@ -49,6 +51,7 @@ public final class UserKey
         this.tenantId = tenantId;
         this.keyId = keyId;
         this.userId = userId;
+        this.policyId = policyId;
         this.creationDate = creationDate;
         this.lastUsedDate = lastUsedDate;
         this.revokedDate = revokedDate;
@@ -71,6 +74,11 @@ public final class UserKey
     public String getUserId()
     {
         return userId;
+    }
+
+    public String getPolicyId()
+    {
+        return policyId;
     }
 
     @JsonProperty("creationDate")

@@ -29,9 +29,14 @@ class QuotaTarget(str, Enum):
     TENANT = "Tenant"
     USER = "User"
 
+class QuotaTypeAggregation(str, Enum):
+    SUM = "Sum"
+    LATEST = "Latest"
+
 class Quota(AprilFlowModel):
     id: str | None = None
     tenant_id: str | None = Field(None, alias="tenantId")
+    policy_id: str | None = Field(None, alias="policyId")
     quota_target: QuotaTarget | None = Field(None, alias="quotaTarget")
     quota_scope: QuotaScope | None = Field(None, alias="quotaScope")
     usage_id: str | None = Field(None, alias="usageId")
@@ -48,6 +53,7 @@ class QuotaType(AprilFlowModel):
     id: str | None = None
     code: str | None = None
     name: str | None = None
+    aggregation: QuotaTypeAggregation | None = None
 
 class Usage(AprilFlowModel):
     id: str | None = None

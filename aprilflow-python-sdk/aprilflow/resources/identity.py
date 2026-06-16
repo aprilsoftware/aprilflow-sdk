@@ -76,7 +76,7 @@ class UserKeyResource:
     def count(self) -> int: return int(self._http.request("GET", "/identity/v1/pub/tenants/users/keys/count").text)
     def list(self, request: UserKeyListRequest | None = None, **kwargs) -> list[UserKey]:
         req = request or UserKeyListRequest(**kwargs); return TypeAdapter(list[UserKey]).validate_python(self._http.request("GET", "/identity/v1/pub/tenants/users/keys", params=req.to_api_json()).json())
-    def create(self) -> str: return self._http.request("POST", "/identity/v1/pub/tenants/users/keys").text
+    def create(self, policy_id: str | None = None) -> str: return self._http.request("POST", "/identity/v1/pub/tenants/users/keys", content=policy_id or "", headers={"Content-Type": "text/plain"}).text
     def revoke(self, key_id: str) -> UserKey: return UserKey.model_validate(self._http.request("PUT", f"/identity/v1/pub/tenants/users/keys/{segment(key_id)}").json())
     def delete(self, key_id: str | UserKey) -> None:
         if isinstance(key_id, UserKey): key_id = key_id.key_id

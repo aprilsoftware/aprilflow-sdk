@@ -679,14 +679,32 @@ client.identity.user.delete(user.id)
 
 ### User keys
 
+User keys can be created with or without a policy restriction.
+
+Create an unrestricted user key:
+
 ```python
 from aprilflow import UserKeyListRequest
 
 raw_user_key = client.identity.user_key.create()
+```
 
+Create a user key restricted to a policy:
+
+```python
+raw_user_key = client.identity.user_key.create(policy_id)
+```
+
+List, count, revoke, and delete user keys:
+
+```python
 user_keys = client.identity.user_key.list(
     UserKeyListRequest(first_result=0, max_result=20)
 )
+
+for user_key in user_keys:
+    print(user_key.key_id)
+    print(user_key.policy_id)
 
 count = client.identity.user_key.count()
 
@@ -705,12 +723,34 @@ client.billing
 
 ### Quota types and usage
 
+Quota types include an aggregation mode that describes how usage values are aggregated.
+
+Supported aggregation values are:
+
+- `QuotaTypeAggregation.SUM` / `"Sum"`
+- `QuotaTypeAggregation.LATEST` / `"Latest"`
+
 ```python
+from aprilflow import QuotaTypeAggregation
+
 quota_types = client.billing.quota_type.list()
+
+for quota_type in quota_types:
+    print(quota_type.id)
+    print(quota_type.code)
+    print(quota_type.aggregation)
+
+    if quota_type.aggregation == QuotaTypeAggregation.SUM:
+        print("Usage is aggregated as a sum")
+
 usages = client.billing.usage.list()
 ```
 
 ### Quotas
+
+Quotas can be created for all users or attached to a specific policy.
+
+Create a user-level quota without a policy restriction:
 
 ```python
 from aprilflow import Quota, QuotaListRequest, QuotaScope, QuotaTarget
@@ -721,18 +761,44 @@ quota = client.billing.quota.insert(
         quota_type_id=quota_type.id,
         usage_id=usage.id,
         quota_scope=QuotaScope.TENANT,
-        quota_target=QuotaTarget.TENANT,
+        quota_target=QuotaTarget.USER,
         quota_window=1,
         description="SDK quota",
         value=1000,
     )
 )
+```
 
+Create a quota restricted to a policy:
+
+```python
+policy_quota = client.billing.quota.insert(
+    Quota(
+        tenant_id=tenant.id,
+        policy_id=policy_id,
+        quota_type_id=quota_type.id,
+        usage_id=usage.id,
+        quota_scope=QuotaScope.TENANT,
+        quota_target=QuotaTarget.USER,
+        quota_window=1,
+        description="SDK policy quota",
+        value=1000,
+    )
+)
+```
+
+List, count, update, and delete quotas:
+
+```python
 count = client.billing.quota.count()
 
 quotas = client.billing.quota.list(
     QuotaListRequest(first_result=0, max_result=20)
 )
+
+for quota in quotas:
+    print(quota.id)
+    print(quota.policy_id)
 
 quota.description = "Updated SDK quota"
 quota.value = 2000
@@ -920,7 +986,7 @@ thread_id = client.message.support_thread.create(
 |---|---|
 | `client.identity.user_key.count()` | Counts user keys. |
 | `client.identity.user_key.list(request=None, **kwargs)` | Lists user keys. |
-| `client.identity.user_key.create()` | Creates a new user key and returns the key value. |
+| `client.identity.user_key.create(policy_id=None)` | Creates a new user key, optionally restricted to a policy, and returns the key value. |
 | `client.identity.user_key.revoke(key_id)` | Revokes a user key. |
 | `client.identity.user_key.delete(key_id_or_user_key)` | Deletes a user key. |
 

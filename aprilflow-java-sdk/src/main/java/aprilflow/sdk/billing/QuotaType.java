@@ -28,12 +28,14 @@ public final class QuotaType
     private final String id;
     private final String code;
     private final String name;
+    private final QuotaTypeAggregation aggregation;
 
     @JsonCreator
     public QuotaType(
         @JsonProperty("id") String id,
         @JsonProperty("code") String code,
-        @JsonProperty("name") String name
+        @JsonProperty("name") String name,
+        @JsonProperty("aggregation") QuotaTypeAggregation aggregation
     )
     {
         this.id = id;
@@ -41,6 +43,8 @@ public final class QuotaType
         this.code = code;
 
         this.name = name;
+
+        this.aggregation = aggregation;
     }
 
     @JsonProperty("id")
@@ -59,5 +63,11 @@ public final class QuotaType
     public String getName()
     {
         return name;
+    }
+
+    @JsonProperty("aggregation")
+    public QuotaTypeAggregation getAggregation()
+    {
+        return aggregation;
     }
 }

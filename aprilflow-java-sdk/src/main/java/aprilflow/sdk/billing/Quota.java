@@ -29,6 +29,7 @@ public final class Quota
 {
     private final String id;
     private final String tenantId;
+    private final String policyId;
     private final QuotaTarget quotaTarget;
     private final QuotaScope quotaScope;
     private final String usageId;
@@ -41,6 +42,7 @@ public final class Quota
     public Quota(
         @JsonProperty("id") String id,
         @JsonProperty("tenantId") String tenantId,
+        @JsonProperty("policyId") String policyId,
         @JsonProperty("quotaTarget") QuotaTarget quotaTarget,
         @JsonProperty("quotaScope") QuotaScope quotaScope,
         @JsonProperty("usageId") String usageId,
@@ -53,6 +55,8 @@ public final class Quota
         this.id = id;
 
         this.tenantId = tenantId;
+
+        this.policyId = policyId;
 
         this.quotaTarget = quotaTarget;
 
@@ -79,6 +83,11 @@ public final class Quota
     public String getTenantId()
     {
         return tenantId;
+    }
+
+    public String getPolicyId()
+    {
+        return policyId;
     }
 
     @JsonProperty("quotaTarget")
@@ -132,6 +141,7 @@ public final class Quota
     {
         private String id;
         private String tenantId;
+        private String policyId;
         private QuotaTarget quotaTarget;
         private QuotaScope quotaScope;
         private String usageId;
@@ -154,6 +164,13 @@ public final class Quota
         public Builder tenantId(String tenantId)
         {
             this.tenantId = tenantId;
+
+            return this;
+        }
+
+        public Builder policyId(String policyId)
+        {
+            this.policyId = policyId;
 
             return this;
         }
@@ -212,6 +229,7 @@ public final class Quota
             return new Quota(
                 id,
                 tenantId,
+                policyId,
                 quotaTarget,
                 quotaScope,
                 usageId,

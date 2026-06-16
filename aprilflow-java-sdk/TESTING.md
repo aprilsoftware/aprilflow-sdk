@@ -19,8 +19,6 @@ Use a dedicated test tenant or development environment. Do not run these tests a
 
 ## Configuration
 
-## Configuration
-
 Tests read configuration from environment variables.
 
 Required variables:
