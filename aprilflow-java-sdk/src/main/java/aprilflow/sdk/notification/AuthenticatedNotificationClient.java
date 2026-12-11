@@ -38,11 +38,10 @@ public final class AuthenticatedNotificationClient implements AprilFlowNotificat
     public NotificationSubscription listen(NotificationRequest request)
     {
         NotificationRequest authenticatedRequest;
-        String accessToken;
 
-        accessToken = tokenProvider.accessToken();
-
-        authenticatedRequest = request.header("Authorization", "Bearer " + accessToken);
+        authenticatedRequest = request
+                .header("Authorization", "Bearer " + tokenProvider.accessToken())
+                .accessToken(tokenProvider::accessToken);
 
         return notificationClient.listen(authenticatedRequest);
     }

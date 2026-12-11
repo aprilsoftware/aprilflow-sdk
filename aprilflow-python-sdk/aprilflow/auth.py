@@ -21,7 +21,12 @@ from __future__ import annotations
 import base64, json, threading, time
 from dataclasses import dataclass
 from typing import Any, Protocol
-from .exceptions import AprilFlowError
+from .exceptions import AprilFlowError, AprilFlowHTTPError
+
+
+REFRESH_TOKEN_RENEWAL_SECONDS = 24 * 3600
+
+AUTHENTICATION_STATUS_CODES = (401, 403)
 
 
 class TokenProvider(Protocol):
@@ -64,21 +69,34 @@ class UserKeyTokenProvider:
 
     def access_token(self) -> str:
         with self._lock:
-            if self._access is None:
-                self._access = self._get_access_token()
-                self._refresh = self._get_refresh_token()
-            if self._access.is_expired():
-                if self._refresh is None or self._refresh.is_expired():
-                    raise AprilFlowError("Session expired.")
-                self._access = self._refresh_access_token()
-                if time.time() + 24 * 3600 < self._refresh.expiration_time:
-                    self._refresh = self._get_refresh_token()
+            if self._access is None or self._refresh is None:
+                self._login()
+            elif self._access.is_expired():
+                if self._refresh.is_expired():
+                    self._login()
+                else:
+                    self._refresh_access()
             return self._access.encoded_token
 
     def invalidate(self) -> None:
         with self._lock:
             self._access = None
             self._refresh = None
+
+    def _login(self) -> None:
+        self._access = self._get_access_token()
+        self._refresh = self._get_refresh_token()
+
+    def _refresh_access(self) -> None:
+        try:
+            self._access = self._refresh_access_token()
+        except AprilFlowHTTPError as exc:
+            if exc.status_code not in AUTHENTICATION_STATUS_CODES:
+                raise
+            self._login()
+            return
+        if time.time() + REFRESH_TOKEN_RENEWAL_SECONDS > self._refresh.expiration_time:
+            self._refresh = self._get_refresh_token()
 
     def _get_access_token(self) -> IdentityToken:
         r = self._http.request("GET", "/identity/v1/pub/tenants/auth/token/key", headers={"Authorization": f"Bearer {self._user_key}"})

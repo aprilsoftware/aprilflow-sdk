@@ -106,6 +106,14 @@ client.notification();
 
 The SDK authenticates with a user key. The builder creates a `UserKeyTokenProvider`, which obtains access tokens and uses bearer authentication for HTTP and notification requests.
 
+Access and refresh tokens are cached and renewed automatically:
+
+- When the access token expires while the refresh token is still valid, the SDK exchanges the refresh token for a new access token, and renews the refresh token when it is within one day of expiring.
+- When both tokens have expired, or the identity service rejects the refresh token, the SDK authenticates again with the user key. Long-lived clients therefore recover from idle periods without a restart; you do not need to catch a session-expiry error and rebuild the client.
+- Notification subscriptions resolve the access token for every connection attempt, so a subscription that reconnects after token expiry authenticates with a current token.
+
+If the user key itself is invalid or revoked, requests fail with an `AprilFlowException` carrying the API status.
+
 Keep user keys on trusted server-side systems only. Do not embed them in browser or mobile applications.
 
 ## Error handling

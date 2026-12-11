@@ -35,7 +35,6 @@ import org.glassfish.jersey.media.sse.EventSource;
 import org.glassfish.jersey.media.sse.InboundEvent;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -129,10 +128,7 @@ public final class JerseyNotificationClient implements AprilFlowNotificationClie
 
         target = client.target(toAbsoluteUrl(request.path()));
 
-        if (!request.headers().isEmpty())
-        {
-            target = target.register(new HeaderFilter(request.headers()));
-        }
+        target = target.register(new HeaderFilter(request));
 
         return target;
     }
@@ -166,17 +162,17 @@ public final class JerseyNotificationClient implements AprilFlowNotificationClie
 
     private static final class HeaderFilter implements ClientRequestFilter
     {
-        private final Map<String, String> headers;
+        private final NotificationRequest request;
 
-        private HeaderFilter(Map<String, String> headers)
+        private HeaderFilter(NotificationRequest request)
         {
-            this.headers = new LinkedHashMap<>(headers);
+            this.request = request;
         }
 
         @Override
         public void filter(ClientRequestContext requestContext) throws IOException
         {
-            for (Map.Entry<String, String> header : headers.entrySet())
+            for (Map.Entry<String, String> header : request.resolveHeaders().entrySet())
             {
                 requestContext.getHeaders().putSingle(header.getKey(), header.getValue());
             }

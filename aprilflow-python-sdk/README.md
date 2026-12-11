@@ -103,6 +103,14 @@ client.close()
 
 The SDK authenticates with an AprilFlow user key. The client creates a `UserKeyTokenProvider`, obtains an access token, and then uses bearer authentication for API requests.
 
+Access and refresh tokens are cached and renewed automatically:
+
+- When the access token expires while the refresh token is still valid, the SDK exchanges the refresh token for a new access token, and renews the refresh token when it is within one day of expiring.
+- When both tokens have expired, or the identity service rejects the refresh token, the SDK authenticates again with the user key. Long-lived clients therefore recover from idle periods without a restart; you do not need to catch a session-expiry error and rebuild the client.
+- The notification stream resolves the access token for every (re)connection attempt, so a reconnect after token expiry authenticates with a current token.
+
+If the user key itself is invalid or revoked, requests raise `AprilFlowHTTPError` with the API status.
+
 Keep user keys on trusted server-side systems only. Do not embed them in browser or mobile applications.
 
 ## Error handling

@@ -32,6 +32,8 @@ import aprilflow.sdk.identity.IdentityToken;
 
 public final class UserKeyTokenProvider implements TokenProvider
 {
+    private static final Duration REFRESH_TOKEN_RENEWAL_WINDOW = Duration.ofDays(1);
+
     private final String userKey;
     private final AprilFlowHttpClient httpClient;
     private IdentityToken accessToken;
@@ -46,30 +48,15 @@ public final class UserKeyTokenProvider implements TokenProvider
 
     public synchronized String accessToken()
     {
-        if (accessToken == null)
+        if (accessToken == null
+                || refreshToken == null
+                || (accessToken.isExpired() && refreshToken.isExpired()))
         {
-            accessToken = getAccessToken();
-
-            refreshToken = getRefreshToken();
+            login();
         }
-
-        if (accessToken.isExpired())
+        else if (accessToken.isExpired())
         {
-            if (refreshToken.isExpired())
-            {
-                throw new AprilFlowException("Session expired.");
-            }
-            else
-            {
-                accessToken = refreshAccessToken();
-
-                if (Instant.now()
-                        .minus(Duration.ofDays(1))
-                        .isBefore(refreshToken.getExpirationTime()))
-                {
-                    refreshToken = getRefreshToken();
-                }
-            }
+            refresh();
         }
 
         return accessToken.getEncodedToken();
@@ -80,6 +67,53 @@ public final class UserKeyTokenProvider implements TokenProvider
         accessToken = null;
 
         refreshToken = null;
+    }
+
+    private void login()
+    {
+        accessToken = getAccessToken();
+
+        refreshToken = getRefreshToken();
+    }
+
+    private void refresh()
+    {
+        try
+        {
+            accessToken = refreshAccessToken();
+        }
+        catch (AprilFlowException exception)
+        {
+            if (!isRejected(exception))
+            {
+                throw exception;
+            }
+
+            login();
+
+            return;
+        }
+
+        if (isRefreshTokenExpiringSoon())
+        {
+            refreshToken = getRefreshToken();
+        }
+    }
+
+    private boolean isRefreshTokenExpiringSoon()
+    {
+        return Instant.now()
+                .plus(REFRESH_TOKEN_RENEWAL_WINDOW)
+                .isAfter(refreshToken.getExpirationTime());
+    }
+
+    private boolean isRejected(AprilFlowException exception)
+    {
+        int statusCode;
+
+        statusCode = exception.statusCode();
+
+        return statusCode == 401 || statusCode == 403;
     }
 
     private IdentityToken getAccessToken()
